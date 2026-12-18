@@ -56,3 +56,25 @@ You may add fields if your design needs them; say which and why.
 - **Built page quality:** the live link works on phone and laptop, with real data and both themes.
 - **States and real data:** empty and overloaded states handled well.
 - **Consistency:** the same spacing, type sizes and colours throughout.
+
+## Design Approach
+
+### Three key questions at 10 AM
+
+1. Which jobs are overdue and need immediate attention?
+2. Which jobs are blocked, and who is responsible for them?
+3. Which jobs are due today?
+
+### Identified Problems
+
+- All jobs have the same visual importance.
+- Overdue and blocked jobs are difficult to identify.
+- Completed work adds unnecessary visual clutter.
+- There are no functional search or filtering controls.
+
+### Design Goals
+
+- Prioritize work that requires immediate attention.
+- Make deadlines, priorities and owners easy to identify.
+- Reduce visual clutter without losing important information.
+- Provide a responsive and accessible interface.
