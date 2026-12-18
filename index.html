@@ -29,11 +29,99 @@
   </aside>
 
   <main class="main">
-    <header class="page-head">
-      <p class="eyebrow">Production</p>
+<header class="page-head">
+  <div class="header-content">
+    <div>
+      <p class="eyebrow">Production workspace</p>
       <h1>All work</h1>
       <p class="subtitle" id="subtitle"></p>
-    </header>
+      <p id="reference-date"></p>
+    </div>
+
+    <button id="theme-toggle" type="button">
+      Dark mode
+    </button>
+  </div>
+</header>
+
+<!-- Summary Cards -->
+<section class="summary-grid" aria-label="Work summary">
+
+  <button class="summary-card total" data-filter="all">
+    <span>Total jobs</span>
+    <strong id="total-count">0</strong>
+    <small>All work items</small>
+  </button>
+
+  <button class="summary-card overdue" data-filter="overdue">
+    <span>Overdue</span>
+    <strong id="overdue-count">0</strong>
+    <small>Needs immediate attention</small>
+  </button>
+
+  <button class="summary-card blocked" data-filter="blocked">
+    <span>Blocked</span>
+    <strong id="blocked-count">0</strong>
+    <small>Needs resolution</small>
+  </button>
+
+  <button class="summary-card today" data-filter="today">
+    <span>Due today</span>
+    <strong id="today-count">0</strong>
+    <small>Today's deadlines</small>
+  </button>
+
+</section>
+
+<!-- Search and Filters -->
+<section class="filter-bar" aria-label="Work filters">
+
+  <input
+    type="search"
+    id="search-input"
+    placeholder="Search jobs..."
+    aria-label="Search jobs"
+  >
+
+  <select id="client-filter" aria-label="Filter by client">
+    <option value="all">All clients</option>
+  </select>
+
+  <select id="status-filter" aria-label="Filter by status">
+    <option value="all">All statuses</option>
+    <option value="todo">To do</option>
+    <option value="in_progress">In progress</option>
+    <option value="client_review">Client review</option>
+    <option value="blocked">Blocked</option>
+    <option value="done">Completed</option>
+  </select>
+
+  <select id="priority-filter" aria-label="Filter by priority">
+    <option value="all">All priorities</option>
+    <option value="urgent">Urgent</option>
+    <option value="high">High</option>
+    <option value="normal">Normal</option>
+    <option value="low">Low</option>
+  </select>
+
+  <button id="reset-filters" type="button">
+    Reset filters
+  </button>
+
+</section>
+
+<!-- Dataset State -->
+<section class="dataset-controls">
+  <label for="data-state">Data preview:</label>
+
+  <select id="data-state">
+    <option value="normal">Normal</option>
+    <option value="empty">Empty</option>
+    <option value="overloaded">Overloaded (5x)</option>
+  </select>
+
+  <p id="results-count" aria-live="polite"></p>
+</section>
 
     <table class="work-table">
       <thead>
