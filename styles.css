@@ -508,3 +508,26 @@ a:focus-visible {
   font: 12px var(--sans);
   color: var(--muted);
 }
+
+/* Deadline indicators */
+
+.deadline-badge {
+  display: block;
+  width: fit-content;
+  padding: 4px 8px;
+  margin-top: 5px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.overdue-badge {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.today-badge {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
