@@ -1,6 +1,7 @@
 // Renders the "All work" page from data/work-items.json.
 // This is the starting point of the assignment: change anything you like.
 
+let originalItems = [];
 let allItems = [];
 let referenceDate = "";
 let activeSummaryFilter = "all";
@@ -62,10 +63,18 @@ function renderRow(item, today) {
 async function main() {
   const res = await fetch("data/work-items.json");
   const { today, items } = await res.json();
-  allItems = items;
+ originalItems = items;
+  allItems = [...originalItems];
   referenceDate = today;
   updateSummary(items, today);
   setupSummaryCards();
+  setupSearch();
+  setupClientFilter();
+  setupDropdownFilters();
+  setupResetFilters();
+  setupDataPreview();
+  setupThemeToggle();
+  setupMobileMenu();
 
   document.getElementById("reference-date").textContent =
     new Date(today + "T00:00:00").toLocaleDateString("en-GB", {
@@ -80,11 +89,8 @@ async function main() {
   document.getElementById("client-links").innerHTML = clients
     .map((c) => `<a class="nav-link" href="#">${escapeHtml(c)}</a>`)
     .join("");
-  const sortedItems = sortJobs(items, today);
 
-  document.getElementById("rows").innerHTML = sortedItems
-    .map((item) => renderRow(item, today))
-    .join("");
+filterBySummary("all"); 
 }
 
 main();
@@ -172,12 +178,22 @@ function getDaysLate(due, today) {
 function filterBySummary(filter) {
   activeSummaryFilter = filter;
 
+  // Highlight selected summary card
+
+  document.querySelectorAll(".summary-card").forEach(card => {
+    const isActive = card.dataset.filter === filter;
+
+    card.classList.toggle("is-selected", isActive);
+
+    card.setAttribute("aria-pressed", String(isActive));
+  });
+
   let filteredItems = [...allItems];
 
   if (filter === "overdue") {
     filteredItems = allItems.filter(
       item => item.status !== "done" &&
-      item.due < referenceDate
+        item.due < referenceDate
     );
   } else if (filter === "blocked") {
     filteredItems = allItems.filter(
@@ -186,19 +202,110 @@ function filterBySummary(filter) {
   } else if (filter === "today") {
     filteredItems = allItems.filter(
       item => item.status !== "done" &&
-      item.due === referenceDate
+        item.due === referenceDate
     );
   }
+
+  // Search jobs
+
+  const searchText = document
+    .getElementById("search-input")
+    .value.trim().toLowerCase();
+
+  if (searchText) {
+    filteredItems = filteredItems.filter(item => {
+      const searchableText = [
+        item.id,
+        item.title,
+        item.client,
+        item.brand,
+        item.type,
+        ...item.owners
+      ].join(" ").toLowerCase();
+
+      return searchableText.includes(searchText);
+    });
+  }
+  // Filter by selected client
+
+  const selectedClient = document
+    .getElementById("client-filter").value;
+
+  if (selectedClient !== "all") {
+    filteredItems = filteredItems.filter(
+      item => item.client === selectedClient
+    );
+  }
+  // Filter by selected status
+
+const selectedStatus = document
+  .getElementById("status-filter").value;
+
+if (selectedStatus !== "all") {
+  filteredItems = filteredItems.filter(
+    item => item.status === selectedStatus
+  );
+}
+
+// Filter by selected priority
+
+const selectedPriority = document
+  .getElementById("priority-filter").value;
+
+if (selectedPriority !== "all") {
+  filteredItems = filteredItems.filter(
+    item => item.priority === selectedPriority
+  );
+}
 
   const sortedItems = sortJobs(
     filteredItems, referenceDate
   );
 
-  document.getElementById("rows").innerHTML =
-    sortedItems
-      .map(item => renderRow(item, referenceDate))
-      .join("");
+  // Update visible results count
+
+document.getElementById("results-count").textContent =
+  `Showing ${sortedItems.length} of ${allItems.length} jobs`;
+
+ // Render jobs or empty state
+
+const rows = document.getElementById("rows");
+
+if (sortedItems.length === 0) {
+
+  const isEmptyDataset = allItems.length === 0;
+
+  rows.innerHTML = `
+    <tr>
+      <td colspan="9" class="empty-state">
+        <div class="empty-state-content">
+
+          <h3>
+            ${isEmptyDataset
+              ? "No jobs available"
+              : "No matching jobs"}
+          </h3>
+
+          <p>
+            ${isEmptyDataset
+              ? "There are no work items in this workspace yet."
+              : "Try changing your search or filters."}
+          </p>
+
+        </div>
+      </td>
+    </tr>
+  `;
+
+} else {
+
+  rows.innerHTML = sortedItems
+    .map(item => renderRow(item, referenceDate))
+    .join("");
+
 }
+}
+
 
 // Connect summary cards with click events
 
@@ -218,5 +325,174 @@ function setupSummaryCards() {
         filterBySummary(filter);
       });
     }
+  });
+}
+// Connect search input
+
+function setupSearch() {
+  const searchInput = document.getElementById("search-input");
+
+  searchInput.addEventListener("input", () => {
+    filterBySummary(activeSummaryFilter);
+  });
+}
+
+// Populate client filter using real data
+
+function setupClientFilter() {
+  const clientFilter = document.getElementById("client-filter");
+
+  const clients = [...new Set(
+    allItems.map(item => item.client)
+  )].sort();
+
+  clientFilter.innerHTML = `
+    <option value="all">All clients</option>
+    ${clients.map(client => `
+      <option value="${escapeHtml(client)}">
+        ${escapeHtml(client)}
+      </option>
+    `).join("")}
+  `;
+
+  clientFilter.addEventListener("change", () => {
+    filterBySummary(activeSummaryFilter);
+  });
+}
+// Connect status and priority filters
+
+function setupDropdownFilters() {
+  const statusFilter = document
+    .getElementById("status-filter");
+
+  const priorityFilter = document
+    .getElementById("priority-filter");
+
+  statusFilter.addEventListener("change", () => {
+    filterBySummary(activeSummaryFilter);
+  });
+
+  priorityFilter.addEventListener("change", () => {
+    filterBySummary(activeSummaryFilter);
+  });
+}
+
+// Reset all filters
+
+function setupResetFilters() {
+  const resetButton = document
+    .getElementById("reset-filters");
+
+  resetButton.addEventListener("click", () => {
+
+    document.getElementById("search-input").value = "";
+
+    document.getElementById("client-filter").value = "all";
+
+    document.getElementById("status-filter").value = "all";
+
+    document.getElementById("priority-filter").value = "all";
+
+    activeSummaryFilter = "all";
+
+    filterBySummary("all");
+  });
+}
+// Handle dataset preview modes
+
+function setupDataPreview() {
+  const dataState = document.getElementById("data-state");
+
+  dataState.addEventListener("change", () => {
+
+    const selectedState = dataState.value;
+
+    if (selectedState === "empty") {
+
+      allItems = [];
+
+    } else if (selectedState === "overloaded") {
+
+      allItems = Array.from(
+        { length: 5 },
+        (_, index) => originalItems.map(item => ({
+          ...item,
+          id: index === 0
+            ? item.id
+            : `${item.id}-${index + 1}`
+        }))
+      ).flat();
+
+    } else {
+
+      allItems = [...originalItems];
+
+    }
+
+    // Update summary cards
+
+    updateSummary(allItems, referenceDate);
+
+    // Update subtitle
+
+    const clients = [...new Set(
+      allItems.map(item => item.client)
+    )];
+
+    document.getElementById("subtitle").textContent =
+      `${allItems.length} items across ${clients.length} clients`;
+
+    // Reset filters and render jobs
+
+    document.getElementById("reset-filters").click();
+
+  });
+}
+// Dark mode functionality
+
+function setupThemeToggle() {
+  const themeToggle = document.getElementById("theme-toggle");
+
+  const savedTheme = localStorage.getItem("theme") || "light";
+
+  document.documentElement.dataset.theme = savedTheme;
+
+  themeToggle.textContent =
+    savedTheme === "dark" ? "Light mode" : "Dark mode";
+
+  themeToggle.addEventListener("click", () => {
+
+    const currentTheme =
+      document.documentElement.dataset.theme;
+
+    const newTheme =
+      currentTheme === "dark" ? "light" : "dark";
+
+    document.documentElement.dataset.theme = newTheme;
+
+    localStorage.setItem("theme", newTheme);
+
+    themeToggle.textContent =
+      newTheme === "dark" ? "Light mode" : "Dark mode";
+
+  });
+}
+// Mobile navigation toggle
+
+function setupMobileMenu() {
+  const menuToggle = document.getElementById("menu-toggle");
+  const sidebar = document.querySelector(".sidebar");
+
+  menuToggle.addEventListener("click", () => {
+
+    const isOpen = sidebar.classList.toggle("is-open");
+
+    menuToggle.textContent = isOpen ? "✕" : "☰";
+
+    menuToggle.setAttribute(
+      "aria-expanded",
+      String(isOpen)
+    );
+
   });
 }

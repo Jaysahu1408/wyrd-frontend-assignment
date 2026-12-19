@@ -531,3 +531,396 @@ a:focus-visible {
   background: #dbeafe;
   color: #1d4ed8;
 }
+
+/* Active summary card */
+
+.summary-card.is-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 4px 12px #2563eb15;
+}
+
+/* Results count */
+
+#results-count {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+/* Empty state */
+
+.work-table td.empty-state {
+  padding: 64px 20px;
+  text-align: center;
+}
+
+.empty-state-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-state-content h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.empty-state-content p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+/* Dark mode theme */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #0f172a;
+  --sidebar: #111827;
+  --surface: #1e293b;
+  --rule: #334155;
+
+  --ink: #f8fafc;
+  --ink-soft: #cbd5e1;
+  --muted: #94a3b8;
+  --faint: #94a3b8;
+
+  --accent: #60a5fa;
+  --overdue: #f87171;
+  --blocked: #fbbf24;
+  --today: #60a5fa;
+  --done: #4ade80;
+}
+
+/* Active sidebar link */
+
+[data-theme="dark"] .nav-link.is-active {
+  background: #1e3a5f;
+  color: #93c5fd;
+}
+
+/* Status badges */
+
+[data-theme="dark"] .status.todo {
+  background: #334155;
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .status.in_progress {
+  background: #172554;
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .status.client_review {
+  background: #3b0764;
+  color: #d8b4fe;
+}
+
+[data-theme="dark"] .status.blocked {
+  background: #451a03;
+  color: #fcd34d;
+}
+
+[data-theme="dark"] .status.done {
+  background: #052e16;
+  color: #86efac;
+}
+
+/* Deadline badges */
+
+[data-theme="dark"] .overdue-badge {
+  background: #450a0a;
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .today-badge {
+  background: #172554;
+  color: #93c5fd;
+}
+
+/* High priority */
+
+[data-theme="dark"] .priority.high {
+  color: #fbbf24;
+}
+/* Responsive table */
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+.work-table {
+  min-width: 950px;
+}
+
+/* Tablet layout */
+
+@media (max-width: 1024px) {
+
+  .sidebar {
+    width: 180px;
+    padding: 24px 16px;
+  }
+
+  .main {
+    padding: 24px;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+/* Mobile layout */
+
+@media (max-width: 768px) {
+
+  body {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .sidebar nav {
+    display: none;
+  }
+
+  .sidebar .brand {
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .main {
+    width: 100%;
+    padding: 20px 16px;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .summary-grid {
+    gap: 12px;
+  }
+
+  .summary-card {
+    padding: 14px;
+  }
+
+  .summary-card strong {
+    font-size: 28px;
+  }
+
+  .summary-card small {
+    font-size: 11px;
+  }
+
+  .filter-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #search-input {
+    grid-column: 1 / -1;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .filter-bar select,
+  #reset-filters {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dataset-controls {
+    gap: 10px;
+  }
+
+  #results-count {
+    width: 100%;
+    margin: 4px 0 0;
+  }
+
+  #theme-toggle {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+}
+
+/* Small mobile screens */
+
+@media (max-width: 360px) {
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-bar {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* Mobile navigation menu */
+
+#menu-toggle {
+  display: none;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .sidebar nav {
+    display: none;
+  }
+
+  .sidebar.is-open nav {
+    display: block;
+    margin-top: 20px;
+  }
+
+}
+
+/* Mobile job card layout */
+
+@media (max-width: 768px) {
+
+  .table-container {
+    overflow: visible;
+  }
+
+  .work-table {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    border: none;
+    background: transparent;
+  }
+
+  .work-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .work-table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .work-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+  }
+
+  .work-table tbody td {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  .work-table td.id {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .work-table td.title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .work-table td.client::before {
+    content: "Client:";
+  }
+
+  .work-table td.brand-cell::before {
+    content: "Brand:";
+  }
+
+  .work-table td.type::before {
+    content: "Type:";
+  }
+
+  .work-table td:nth-child(6)::before {
+    content: "Status:";
+  }
+
+  .work-table td:nth-child(7)::before {
+    content: "Priority:";
+  }
+
+  .work-table td.owners::before {
+    content: "Owners:";
+  }
+
+  .work-table td.due::before {
+    content: "Due:";
+  }
+
+  .work-table td::before {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .work-table td.due {
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .work-table td.empty-state {
+    display: block;
+    padding: 32px 8px;
+    text-align: center;
+  }
+
+}
