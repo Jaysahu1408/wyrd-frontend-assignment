@@ -5,6 +5,29 @@ let originalItems = [];
 let allItems = [];
 let referenceDate = "";
 let activeSummaryFilter = "all";
+let activeSection = "all";
+
+const SECTION_TYPES = {
+  shoots: [
+    "Shoot Prep",
+    "Storyboard",
+    "Script"
+  ],
+
+  post: [
+    "Thumbnail",
+    "Caption Copy",
+    "Sound Mix",
+    "Edit Feedback",
+    "Online Cut",
+    "Colour Grade",
+    "Offline Cut"
+  ],
+
+  deliveries: [
+    "Final Delivery"
+  ]
+};
 
 const STATUS_LABELS = {
   todo: "To do",
@@ -62,10 +85,15 @@ function renderRow(item, today) {
 
 async function main() {
   const res = await fetch("data/work-items.json");
+  if (!res.ok) {
+  throw new Error(`HTTP error: ${res.status}`);
+}
   const { today, items } = await res.json();
- originalItems = items;
+  originalItems = items;
   allItems = [...originalItems];
   referenceDate = today;
+
+
   updateSummary(items, today);
   setupSummaryCards();
   setupSearch();
@@ -87,13 +115,34 @@ async function main() {
   const clients = [...new Set(items.map((i) => i.client))];
   document.getElementById("subtitle").textContent = `${items.length} items across ${clients.length} clients`;
   document.getElementById("client-links").innerHTML = clients
-    .map((c) => `<a class="nav-link" href="#">${escapeHtml(c)}</a>`)
+    .map(c => `
+    <a class="nav-link"
+       href="#"
+       data-client="${escapeHtml(c)}">
+      ${escapeHtml(c)}
+    </a>
+  `)
     .join("");
+  setupSidebarNavigation();
+  setupProductionNavigation();
 
-filterBySummary("all"); 
+  filterBySummary("all");
 }
 
-main();
+main().catch(error => {
+  console.error("Failed to load work items:", error);
+
+  document.getElementById("rows").innerHTML = `
+    <tr>
+      <td colspan="9" class="empty-state">
+        <div class="empty-state-content">
+          <h3>Unable to load jobs</h3>
+          <p>Please refresh the page and try again.</p>
+        </div>
+      </td>
+    </tr>
+  `;
+});
 // Update dashboard summary cards
 
 function updateSummary(items, today) {
@@ -206,6 +255,13 @@ function filterBySummary(filter) {
     );
   }
 
+  // Filter by production section
+
+  if (activeSection !== "all") {
+    filteredItems = filteredItems.filter(item =>
+      SECTION_TYPES[activeSection].includes(item.type)
+    );
+  }
   // Search jobs
 
   const searchText = document
@@ -230,6 +286,34 @@ function filterBySummary(filter) {
 
   const selectedClient = document
     .getElementById("client-filter").value;
+  // Highlight selected sidebar client
+
+  document.querySelectorAll("#client-links .nav-link")
+    .forEach(link => {
+
+      link.classList.toggle(
+        "is-active",
+        link.dataset.client === selectedClient
+      );
+
+    });
+
+  document.getElementById("all-work-link")
+    .classList.toggle(
+      "is-active",
+      selectedClient === "all" &&
+      activeSection === "all"
+    );
+
+  document.querySelectorAll("[data-section]")
+    .forEach(link => {
+
+      link.classList.toggle(
+        "is-active",
+        link.dataset.section === activeSection
+      );
+
+    });
 
   if (selectedClient !== "all") {
     filteredItems = filteredItems.filter(
@@ -238,25 +322,25 @@ function filterBySummary(filter) {
   }
   // Filter by selected status
 
-const selectedStatus = document
-  .getElementById("status-filter").value;
+  const selectedStatus = document
+    .getElementById("status-filter").value;
 
-if (selectedStatus !== "all") {
-  filteredItems = filteredItems.filter(
-    item => item.status === selectedStatus
-  );
-}
+  if (selectedStatus !== "all") {
+    filteredItems = filteredItems.filter(
+      item => item.status === selectedStatus
+    );
+  }
 
-// Filter by selected priority
+  // Filter by selected priority
 
-const selectedPriority = document
-  .getElementById("priority-filter").value;
+  const selectedPriority = document
+    .getElementById("priority-filter").value;
 
-if (selectedPriority !== "all") {
-  filteredItems = filteredItems.filter(
-    item => item.priority === selectedPriority
-  );
-}
+  if (selectedPriority !== "all") {
+    filteredItems = filteredItems.filter(
+      item => item.priority === selectedPriority
+    );
+  }
 
   const sortedItems = sortJobs(
     filteredItems, referenceDate
@@ -264,32 +348,32 @@ if (selectedPriority !== "all") {
 
   // Update visible results count
 
-document.getElementById("results-count").textContent =
-  `Showing ${sortedItems.length} of ${allItems.length} jobs`;
+  document.getElementById("results-count").textContent =
+    `Showing ${sortedItems.length} of ${allItems.length} jobs`;
 
- // Render jobs or empty state
+  // Render jobs or empty state
 
-const rows = document.getElementById("rows");
+  const rows = document.getElementById("rows");
 
-if (sortedItems.length === 0) {
+  if (sortedItems.length === 0) {
 
-  const isEmptyDataset = allItems.length === 0;
+    const isEmptyDataset = allItems.length === 0;
 
-  rows.innerHTML = `
+    rows.innerHTML = `
     <tr>
       <td colspan="9" class="empty-state">
         <div class="empty-state-content">
 
           <h3>
             ${isEmptyDataset
-              ? "No jobs available"
-              : "No matching jobs"}
+        ? "No jobs available"
+        : "No matching jobs"}
           </h3>
 
           <p>
             ${isEmptyDataset
-              ? "There are no work items in this workspace yet."
-              : "Try changing your search or filters."}
+        ? "There are no work items in this workspace yet."
+        : "Try changing your search or filters."}
           </p>
 
         </div>
@@ -297,13 +381,13 @@ if (sortedItems.length === 0) {
     </tr>
   `;
 
-} else {
+  } else {
 
-  rows.innerHTML = sortedItems
-    .map(item => renderRow(item, referenceDate))
-    .join("");
+    rows.innerHTML = sortedItems
+      .map(item => renderRow(item, referenceDate))
+      .join("");
 
-}
+  }
 }
 
 
@@ -394,7 +478,7 @@ function setupResetFilters() {
     document.getElementById("priority-filter").value = "all";
 
     activeSummaryFilter = "all";
-
+    activeSection = "all";
     filterBySummary("all");
   });
 }
@@ -495,4 +579,79 @@ function setupMobileMenu() {
     );
 
   });
+}
+// Sidebar navigation functionality
+
+function setupSidebarNavigation() {
+
+  const clientLinks = document.getElementById("client-links");
+  const clientFilter = document.getElementById("client-filter");
+  const allWorkLink = document.getElementById("all-work-link");
+
+  clientLinks.addEventListener("click", event => {
+
+    const link = event.target.closest("[data-client]");
+
+    if (!link) return;
+
+    event.preventDefault();
+
+    document.getElementById("reset-filters").click();
+
+    clientFilter.value = link.dataset.client;
+
+    filterBySummary("all");
+
+    closeMobileMenu();
+
+  });
+
+  allWorkLink.addEventListener("click", event => {
+
+    event.preventDefault();
+
+    document.getElementById("reset-filters").click();
+
+    closeMobileMenu();
+
+  });
+
+}
+// Close mobile navigation after selection
+
+function closeMobileMenu() {
+
+  const sidebar = document.querySelector(".sidebar");
+  const menuToggle = document.getElementById("menu-toggle");
+
+  sidebar.classList.remove("is-open");
+
+  menuToggle.textContent = "☰";
+
+  menuToggle.setAttribute("aria-expanded", "false");
+
+}
+// Production sidebar navigation
+
+function setupProductionNavigation() {
+
+  document.querySelectorAll("[data-section]")
+    .forEach(link => {
+
+      link.addEventListener("click", event => {
+
+        event.preventDefault();
+
+        document.getElementById("reset-filters").click();
+
+        activeSection = link.dataset.section;
+
+        filterBySummary("all");
+
+        closeMobileMenu();
+
+      });
+
+    });
+
 }

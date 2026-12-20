@@ -1,65 +1,10 @@
-# Frontend assignment: "What do I do first?"
+# All Work – Production Workspace
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
-
-![The starting screen](docs/starting-screen.png)
-
-All names, clients and brands in this repo are made up.
-
-## Your task
-
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
-
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
-
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
-
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
-
-**Time:** about 5 hours in total. Take up to 5 days.
-
-**AI tools are allowed.** Add a short note on how you used them.
-
-## Run it
-
-No install needed. From this folder:
-
-```bash
-python3 -m http.server 8000
-# or: npx serve .
-```
-
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
-
-## The data
-
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
-
-You may add fields if your design needs them; say which and why.
-
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+A responsive redesign of the production workspace for the Wyrd Media Labs Frontend Developer Internship assignment.
 
 ## Design Approach
 
-### Three key questions at 10 AM
+### Three Key Questions at 10 AM
 
 1. Which jobs are overdue and need immediate attention?
 2. Which jobs are blocked, and who is responsible for them?
@@ -78,3 +23,52 @@ You may add fields if your design needs them; say which and why.
 - Make deadlines, priorities and owners easy to identify.
 - Reduce visual clutter without losing important information.
 - Provide a responsive and accessible interface.
+
+## Design Decisions
+
+- **Added:** Interactive summary cards to quickly identify overdue, blocked, and due-today jobs.
+- **Reordered:** Jobs are automatically sorted based on attention, priority, and deadline.
+- **Grouped:** Search and filtering controls into a dedicated filter bar.
+- **Reduced:** Visual emphasis on completed jobs to highlight active work.
+- **Replaced:** The desktop table layout with readable job cards on mobile while preserving all job information.
+- **Disabled:** Admin and Hiring navigation because the provided dataset does not contain related work items.
+
+## Key Features
+
+- Interactive dashboard summary cards
+- Real-time search and combined filters
+- Client and production sidebar navigation
+- Automatic priority-based sorting
+- Overdue and due-today indicators
+- Light and dark modes with persistent preferences
+- Responsive desktop, tablet, and mobile layouts
+- Normal (50), empty (0), and overloaded (250) dataset previews
+- Empty states and data-loading error handling
+- Keyboard navigation and accessibility attributes
+
+Deadline calculations use the reference date provided in the dataset. The overloaded preview uses copies of the original work items with unique IDs.
+
+## Tech Stack
+
+- HTML5
+- CSS3
+- Vanilla JavaScript (ES6+)
+- JSON
+- Git and GitHub
+
+## Run Locally
+
+1. Clone the repository.
+2. Open the project directory.
+3. Run `python -m http.server 8000`.
+4. Visit `http://localhost:8000`.
+
+## AI Usage Disclosure
+
+I used ChatGPT for design planning, implementation guidance, code suggestions, debugging, accessibility improvements, and documentation. I integrated the changes into the project and manually tested the functionality and responsive layouts.
+
+## Author
+
+Jay Sahu
+
+GitHub: https://github.com/Jaysahu1408

@@ -29,17 +29,30 @@
 
     <nav id="sidebar-nav">
       <p class="nav-label">Production</p>
-      <a class="nav-link is-active" href="#">All work</a>
-      <a class="nav-link" href="#">Shoots</a>
-      <a class="nav-link" href="#">Post</a>
-      <a class="nav-link" href="#">Deliveries</a>
+      <a class="nav-link is-active" href="#" id="all-work-link">All work</a>
+      <a href="#" class="nav-link" data-section="shoots">
+        Shoots
+      </a>
+
+      <a href="#" class="nav-link" data-section="post">
+        Post
+      </a>
+
+      <a href="#" class="nav-link" data-section="deliveries">
+        Deliveries
+      </a>
 
       <p class="nav-label">Clients</p>
       <div id="client-links"></div>
 
       <p class="nav-label">Internal</p>
-      <a class="nav-link" href="#">Admin</a>
-      <a class="nav-link" href="#">Hiring</a>
+      <span class="nav-link is-disabled" aria-disabled="true">
+        Admin
+      </span>
+
+      <span class="nav-link is-disabled" aria-disabled="true">
+        Hiring
+      </span>
     </nav>
   </aside>
 
@@ -60,6 +73,7 @@
     </header>
 
     <!-- Summary Cards -->
+    <h2 class="section-heading">Workspace overview</h2>
     <section class="summary-grid" aria-label="Work summary">
 
       <button class="summary-card total" data-filter="all">
@@ -133,18 +147,18 @@
       <p id="results-count" aria-live="polite"></p>
     </section>
     <div class="table-container">
-      <table class="work-table">
+      <table class="work-table" aria-label="Production work items">
         <thead>
           <tr>
-            <th>ID</th>
-            <th>Title</th>
-            <th>Client</th>
-            <th>Brand</th>
-            <th>Type</th>
-            <th>Status</th>
-            <th>Priority</th>
-            <th>Owners</th>
-            <th>Due</th>
+            <th scope="col">ID</th>
+            <th scope="col">Title</th>
+            <th scope="col">Client</th>
+            <th scope="col">Brand</th>
+            <th scope="col">Type</th>
+            <th scope="col">Status</th>
+            <th scope="col">Priority</th>
+            <th scope="col">Owners</th>
+            <th scope="col">Due</th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
